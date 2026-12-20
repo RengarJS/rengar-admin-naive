@@ -1,6 +1,6 @@
 <template>
-  <NLayout embedded has-sider class="h-screen">
-    <NLayoutSider
+  <RLayout embedded has-sider class="h-screen">
+    <RLayoutSider
       v-if="isPc"
       :inverted="userConfig.invertedAside"
       :width="systemConfig.doubleFirstAideWidth"
@@ -8,7 +8,6 @@
       :style="{
         zIndex: 2,
       }"
-      collapse-mode="width"
       :collapsed="systemConfig.asideCollapse"
       :collapsed-width="systemConfig.asideCollapseWidth"
       content-style="min-width: 0"
@@ -31,10 +30,10 @@
           />
         </div>
       </div>
-    </NLayoutSider>
+    </RLayoutSider>
 
     <Transition name="fixed-submenu">
-      <NLayoutSider
+      <RLayoutSider
         v-if="isPc && userConfig.fixedSubMenu && showSecondAside"
         :inverted="userConfig.invertedAside"
         :width="userConfig.asideWidth"
@@ -42,7 +41,6 @@
         :style="{
           zIndex: 2,
         }"
-        collapse-mode="width"
         :collapsed="systemConfig.asideCollapse"
         :collapsed-width="systemConfig.asideCollapseWidth"
         content-style="min-width: 0"
@@ -79,10 +77,10 @@
             />
           </div>
         </div>
-      </NLayoutSider>
+      </RLayoutSider>
     </Transition>
-    <NLayout>
-      <NLayoutHeader
+    <RLayout>
+      <RLayoutHeader
         :inverted="userConfig.invertedHeader"
         bordered
         :style="{
@@ -92,8 +90,8 @@
         <AppHeader :show-logo="!isPc" :show-aside-control="showAsideControl">
           <AppBreadcrumb v-if="showAppBreadcrumb" />
         </AppHeader>
-      </NLayoutHeader>
-      <NLayoutHeader
+      </RLayoutHeader>
+      <RLayoutHeader
         v-if="userConfig.showTabs"
         bordered
         :style="{
@@ -101,20 +99,18 @@
         }"
       >
         <AppTabs />
-      </NLayoutHeader>
-      <NLayoutContent
-        embedded
-        :native-scrollbar="false"
+      </RLayoutHeader>
+      <RLayoutContent
         :content-style="{
           height: '100%',
         }"
         position="absolute"
         :style="layoutContentStyle"
-        :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
+        :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
-      </NLayoutContent>
-      <NLayoutFooter
+      </RLayoutContent>
+      <RLayoutFooter
         v-if="userConfig.showFooter"
         bordered
         position="absolute"
@@ -123,10 +119,10 @@
         }"
       >
         <AppFooter />
-      </NLayoutFooter>
+      </RLayoutFooter>
 
       <Transition name="floating-submenu">
-        <NLayout
+        <RLayout
           v-if="isPc && showSubMenu && !userConfig.fixedSubMenu && showSecondAside"
           ref="target"
           has-sider
@@ -138,7 +134,7 @@
             width: numberToPx(userConfig.asideWidth),
           }"
         >
-          <NLayoutHeader
+          <RLayoutHeader
             :inverted="userConfig.invertedAside"
             :style="{
               height: numberToPx(userConfig.headerHeight),
@@ -160,8 +156,8 @@
                 </NTooltip>
               </div>
             </div>
-          </NLayoutHeader>
-          <NLayoutSider
+          </RLayoutHeader>
+          <RLayoutSider
             position="absolute"
             :style="{
               top: numberToPx(userConfig.headerHeight),
@@ -169,25 +165,26 @@
             }"
             :inverted="userConfig.invertedAside"
             width="100%"
-            :native-scrollbar="false"
           >
             <SysSubMenu
               :data="menuStore.subMenuRoutes"
               v-model:active="menuStore.activeMenu"
               @change="handleSubmenuChange"
             />
-          </NLayoutSider>
-        </NLayout>
+          </RLayoutSider>
+        </RLayout>
       </Transition>
-    </NLayout>
+    </RLayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </NLayout>
+  </RLayout>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import { RLayout, RLayoutSider, RLayoutHeader, RLayoutContent, RLayoutFooter } from '@rengar-admin/layout'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'

@@ -1,7 +1,7 @@
 <template>
-  <NLayout embedded has-sider class="h-screen">
-    <NLayout>
-      <NLayoutHeader
+  <RLayout embedded has-sider class="h-screen">
+    <RLayout>
+      <RLayoutHeader
         :inverted="userConfig.invertedHeader"
         bordered
         :style="{
@@ -18,8 +18,8 @@
           >
           </SysMenu>
         </AppHeader>
-      </NLayoutHeader>
-      <NLayoutHeader
+      </RLayoutHeader>
+      <RLayoutHeader
         v-if="userConfig.showTabs"
         bordered
         :style="{
@@ -27,21 +27,19 @@
         }"
       >
         <AppTabs />
-      </NLayoutHeader>
+      </RLayoutHeader>
 
-      <NLayoutContent
-        embedded
-        :native-scrollbar="false"
+      <RLayoutContent
         :content-style="{
           height: '100%',
         }"
         position="absolute"
         :style="layoutContentStyle"
-        :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
+        :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
-      </NLayoutContent>
-      <NLayoutFooter
+      </RLayoutContent>
+      <RLayoutFooter
         v-if="userConfig.showFooter"
         bordered
         position="absolute"
@@ -50,16 +48,18 @@
         }"
       >
         <AppFooter />
-      </NLayoutFooter>
-    </NLayout>
+      </RLayoutFooter>
+    </RLayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobileDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </NLayout>
+  </RLayout>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import { RLayout, RLayoutHeader, RLayoutContent, RLayoutFooter } from '@rengar-admin/layout'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'

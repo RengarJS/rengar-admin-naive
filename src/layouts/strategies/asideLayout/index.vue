@@ -1,11 +1,10 @@
 <template>
-  <NLayout embedded has-sider class="h-screen">
-    <NLayoutSider
+  <RLayout embedded has-sider class="h-screen">
+    <RLayoutSider
       v-if="isPc"
       :inverted="userConfig.invertedAside"
       :width="userConfig.asideWidth"
       bordered
-      collapse-mode="width"
       :collapsed="systemConfig.asideCollapse"
       :collapsed-width="systemConfig.asideCollapseWidth"
     >
@@ -27,9 +26,9 @@
           />
         </div>
       </div>
-    </NLayoutSider>
-    <NLayout>
-      <NLayoutHeader
+    </RLayoutSider>
+    <RLayout>
+      <RLayoutHeader
         :inverted="userConfig.invertedHeader"
         bordered
         :style="{
@@ -39,8 +38,8 @@
         <AppHeader :show-logo="!isPc" :show-aside-control="showAsideControl">
           <AppBreadcrumb v-if="showAppBreadcrumb" />
         </AppHeader>
-      </NLayoutHeader>
-      <NLayoutHeader
+      </RLayoutHeader>
+      <RLayoutHeader
         v-if="userConfig.showTabs"
         bordered
         :style="{
@@ -48,20 +47,18 @@
         }"
       >
         <AppTabs />
-      </NLayoutHeader>
-      <NLayoutContent
-        embedded
-        :native-scrollbar="false"
+      </RLayoutHeader>
+      <RLayoutContent
         :content-style="{
           height: '100%',
         }"
         position="absolute"
         :style="layoutContentStyle"
-        :ref="(el) => el && appStore.setLayoutContentRef(el as HTMLElement)"
+        :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
-      </NLayoutContent>
-      <NLayoutFooter
+      </RLayoutContent>
+      <RLayoutFooter
         v-if="userConfig.showFooter"
         bordered
         position="absolute"
@@ -70,16 +67,18 @@
         }"
       >
         <AppFooter />
-      </NLayoutFooter>
-    </NLayout>
+      </RLayoutFooter>
+    </RLayout>
 
     <AppConfigDrawer v-model:show="showConfigDrawer" />
     <AppMobieDrawer v-model:show="showMenuDrawer" />
     <AppSearchModal v-model:show="showSearchModal" />
-  </NLayout>
+  </RLayout>
 </template>
 
 <script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import { RLayout, RLayoutSider, RLayoutHeader, RLayoutContent, RLayoutFooter } from '@rengar-admin/layout'
 import { useAppStore, useMenuStore } from '@/stores'
 import { numberToPx } from '@/utils/tools'
 import AppFooter from '@/layouts/components/AppFooter.vue'

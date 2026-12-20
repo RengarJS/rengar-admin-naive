@@ -1,6 +1,6 @@
 <template>
   <Transition name="layout" mode="out-in">
-    <component :is="layoutComponent" />
+    <component :is="layoutComponent" :class="{ 'r-layout-theme-dark': appStore.theme === 'dark' }" />
   </Transition>
 </template>
 
@@ -19,16 +19,16 @@ const layoutComponent = computed(() => getLayout(appStore.userConfig.layoutMode)
     transition: transform 0.25s ease;
   }
 
-  .layout-enter-active :deep(.n-layout-sider),
-  .layout-leave-active :deep(.n-layout-sider) {
+  .layout-enter-active :deep(.r-layout-sider),
+  .layout-leave-active :deep(.r-layout-sider) {
     overflow: hidden;
     transition:
       width 0.25s ease,
       max-width 0.25s ease;
   }
 
-  .layout-enter-from :deep(.n-layout-sider),
-  .layout-leave-to :deep(.n-layout-sider) {
+  .layout-enter-from :deep(.r-layout-sider),
+  .layout-leave-to :deep(.r-layout-sider) {
     width: 0 !important;
     max-width: 0 !important;
   }
