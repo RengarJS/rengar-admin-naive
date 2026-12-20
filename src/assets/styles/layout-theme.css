@@ -1,0 +1,23 @@
+:root {
+  --r-layout-color: #fff;
+  --r-layout-embedded-color: var(--admin-layout-bg);
+  --r-layout-header-color: #fff;
+  --r-layout-sider-color: #fff;
+  --r-layout-footer-color: var(--admin-layout-bg);
+  --r-layout-text: #333639;
+  --r-layout-border: #efeff5;
+  --r-layout-inverted-color: #001428;
+  --r-layout-inverted-text: #fff;
+}
+
+:root.dark {
+  --r-layout-color: #101014;
+  --r-layout-embedded-color: #101014;
+  --r-layout-header-color: #18181c;
+  --r-layout-sider-color: #18181c;
+  --r-layout-footer-color: transparent;
+  --r-layout-text: #ffffffd1;
+  --r-layout-border: #ffffff17;
+  --r-layout-inverted-color: #18181c;
+  --r-layout-inverted-text: #ffffffd1;
+}

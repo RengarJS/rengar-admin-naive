@@ -52,8 +52,7 @@
         :content-style="{
           height: '100%',
         }"
-        position="absolute"
-        :style="layoutContentStyle"
+        :style="{ padding: numberToPx(userConfig.gap) }"
         :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
@@ -61,7 +60,6 @@
       <RLayoutFooter
         v-if="userConfig.showFooter"
         bordered
-        position="absolute"
         :style="{
           height: numberToPx(userConfig.footerHeight),
         }"
@@ -97,15 +95,6 @@ const menuStore = useMenuStore()
 const appStore = useAppStore()
 const { userConfig, systemConfig, showConfigDrawer, isMobile, showMenuDrawer, showRouterView, isPc, showSearchModal } =
   storeToRefs(appStore)
-
-const layoutContentStyle = computed(() => {
-  const style = {
-    top: `calc(${numberToPx(userConfig.value.headerHeight)} + ${userConfig.value.showTabs ? numberToPx(userConfig.value.tabHeight) : '0px'})`,
-    bottom: userConfig.value.showFooter ? numberToPx(userConfig.value.footerHeight) : '0px',
-    padding: numberToPx(userConfig.value.gap),
-  }
-  return style
-})
 
 const showAppBreadcrumb = computed(() => {
   if (!userConfig.value.showBreadcrumb) return false

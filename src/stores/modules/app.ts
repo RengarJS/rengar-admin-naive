@@ -1,6 +1,6 @@
 import { useMediaQuery } from '@vueuse/core'
 import { useOsTheme } from 'naive-ui'
-import { userConfig as customConfig, bgColor } from '@/config/app'
+import { userConfig as customConfig } from '@/config/app'
 import { themeColor } from '@rengar-admin/color'
 import { injectTailwindCssVarToGlobal } from '@/utils/theme'
 import { cloneDeep } from 'es-toolkit'
@@ -100,10 +100,6 @@ export const useAppStore = defineStore(
 
     // naive-ui主题颜色覆盖
     const themeOverrides = reactive<GlobalThemeOverrides>({
-      Layout: {
-        colorEmbedded: theme.value === 'light' ? bgColor : 'transparent',
-        footerColor: theme.value === 'light' ? bgColor : 'transparent',
-      },
       common: {
         primaryColor: themeColor.primary.DEFAULT,
         primaryColorHover: themeColor.primary['400'],
@@ -126,12 +122,8 @@ export const useAppStore = defineStore(
     function setDetaultTheme() {
       if (theme.value === 'dark') {
         document.documentElement.classList.add('dark')
-        themeOverrides.Layout!.colorEmbedded = 'transparent'
-        themeOverrides.Layout!.footerColor = 'transparent'
       } else {
         document.documentElement.classList.remove('dark')
-        themeOverrides.Layout!.colorEmbedded = bgColor
-        themeOverrides.Layout!.footerColor = bgColor
       }
     }
 

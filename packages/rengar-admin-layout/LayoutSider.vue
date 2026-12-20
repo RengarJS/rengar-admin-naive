@@ -7,7 +7,7 @@
       'r-layout--absolute': position === 'absolute',
       'r-layout-sider--transitioning': transitioning,
     }"
-    :style="{ width: size, maxWidth: size }"
+    :style="{ width: size }"
     @transitionrun="onTransitionRun"
     @transitionend="onTransitionEnd"
     @transitioncancel="onTransitionEnd"
@@ -16,7 +16,7 @@
   </aside>
 </template>
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, type StyleValue } from 'vue'
 const props = withDefaults(
   defineProps<{
     width?: number | string
@@ -25,7 +25,7 @@ const props = withDefaults(
     inverted?: boolean
     bordered?: boolean
     position?: 'absolute' | 'static'
-    contentStyle?: string | Record<string, string>
+    contentStyle?: StyleValue
   }>(),
   { width: 272, collapsedWidth: 64 },
 )

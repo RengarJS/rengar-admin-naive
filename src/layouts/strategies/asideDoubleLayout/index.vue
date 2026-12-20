@@ -104,8 +104,7 @@
         :content-style="{
           height: '100%',
         }"
-        position="absolute"
-        :style="layoutContentStyle"
+        :style="{ padding: numberToPx(userConfig.gap) }"
         :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
       >
         <AppRouterView v-if="showRouterView" />
@@ -113,7 +112,6 @@
       <RLayoutFooter
         v-if="userConfig.showFooter"
         bordered
-        position="absolute"
         :style="{
           height: numberToPx(userConfig.footerHeight),
         }"
@@ -125,12 +123,10 @@
         <RLayout
           v-if="isPc && showSubMenu && !userConfig.fixedSubMenu && showSecondAside"
           ref="target"
-          has-sider
           position="absolute"
           class="shadow-lg"
           :style="{
-            left: 0,
-            top: 0,
+            right: 'auto',
             width: numberToPx(userConfig.asideWidth),
           }"
         >
@@ -157,15 +153,7 @@
               </div>
             </div>
           </RLayoutHeader>
-          <RLayoutSider
-            position="absolute"
-            :style="{
-              top: numberToPx(userConfig.headerHeight),
-              bottom: 0,
-            }"
-            :inverted="userConfig.invertedAside"
-            width="100%"
-          >
+          <RLayoutSider :inverted="userConfig.invertedAside" width="100%" :style="{ flex: '1 1 0%' }">
             <SysSubMenu
               :data="menuStore.subMenuRoutes"
               v-model:active="menuStore.activeMenu"
@@ -207,15 +195,6 @@ const appStore = useAppStore()
 const { userConfig, systemConfig, showConfigDrawer, isMobile, showMenuDrawer, showRouterView, isPc, showSearchModal } =
   storeToRefs(appStore)
 
-const layoutContentStyle = computed(() => {
-  const style = {
-    top: `calc(${numberToPx(userConfig.value.headerHeight)} + ${userConfig.value.showTabs ? numberToPx(userConfig.value.tabHeight) : '0px'})`,
-    bottom: userConfig.value.showFooter ? numberToPx(userConfig.value.footerHeight) : '0px',
-    padding: numberToPx(userConfig.value.gap),
-  }
-  return style
-})
-
 const showAppBreadcrumb = computed(() => {
   if (!userConfig.value.showBreadcrumb) return false
   if (isMobile.value) return false
@@ -255,18 +234,9 @@ function handleFirstLevenChange(show: boolean) {
 
 <style scoped>
 @media (prefers-reduced-motion: no-preference) {
-  .fixed-submenu-enter-active,
-  .fixed-submenu-leave-active {
-    overflow: hidden;
-    transition:
-      width 0.25s ease,
-      max-width 0.25s ease;
-  }
-
   .fixed-submenu-enter-from,
   .fixed-submenu-leave-to {
     width: 0 !important;
-    max-width: 0 !important;
   }
 
   .floating-submenu-enter-active,

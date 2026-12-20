@@ -19,14 +19,7 @@
       </AppHeader>
     </RLayoutHeader>
 
-    <RLayout
-      has-sider
-      position="absolute"
-      :style="{
-        top: numberToPx(userConfig.headerHeight),
-        bottom: 0,
-      }"
-    >
+    <RLayout has-sider>
       <RLayoutSider
         v-if="showAppAside"
         bordered
@@ -58,8 +51,7 @@
           :content-style="{
             height: '100%',
           }"
-          position="absolute"
-          :style="layoutContentStyle"
+          :style="{ padding: numberToPx(userConfig.gap) }"
           :ref="(el) => el && appStore.setLayoutContentRef((el as ComponentPublicInstance).$el as HTMLElement)"
         >
           <AppRouterView v-if="showRouterView" />
@@ -68,7 +60,6 @@
         <RLayoutFooter
           v-if="userConfig.showFooter"
           bordered
-          position="absolute"
           :style="{
             height: numberToPx(userConfig.footerHeight),
           }"
@@ -101,15 +92,6 @@ import AppSearchModal from '@/layouts/components/AppSearchModal.vue'
 const appStore = useAppStore()
 const { userConfig, systemConfig, showConfigDrawer, showMenuDrawer, showRouterView, isPc, showSearchModal } =
   storeToRefs(appStore)
-
-const layoutContentStyle = computed(() => {
-  const style = {
-    top: userConfig.value.showTabs ? numberToPx(userConfig.value.tabHeight) : '0px',
-    bottom: userConfig.value.showFooter ? numberToPx(userConfig.value.footerHeight) : '0px',
-    padding: numberToPx(userConfig.value.gap),
-  }
-  return style
-})
 
 const menuStore = useMenuStore()
 

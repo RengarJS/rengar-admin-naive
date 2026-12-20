@@ -7,11 +7,14 @@ import { createApp } from 'vue'
 import { setupPinia } from './stores'
 import { setupRouter } from './router'
 import { setupPlugins } from './plugins'
+import { bgColor } from './config/app'
 
 import AppLoading from './components/AppLoading/index.vue'
 import AppProvider from './components/AppProvider/index.vue'
 
 async function bootstrap() {
+  document.documentElement.style.setProperty('--admin-layout-bg', bgColor)
+
   const loadingApp = createApp(AppLoading)
   loadingApp.mount('#app-loading')
   const app = createApp(AppProvider)
