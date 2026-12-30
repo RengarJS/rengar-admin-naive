@@ -1,6 +1,6 @@
 <template>
   <NCard class="h-full">
-    <iframe src="https://www.rengar.site/doc" class="size-full"></iframe>
+    <iframe src="https://rengar-admin-docs.rengarjs.cn" class="size-full"></iframe>
   </NCard>
 </template>
 
