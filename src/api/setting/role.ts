@@ -63,7 +63,7 @@ export function roleApiConfigApi(data: Api.Setting.RoleApiConfigDTO) {
 }
 
 export function roleApiConfigDetailApi(id: number) {
-  return baseHttp.request<Api.Setting.RolePermissionItem[]>({
+  return baseHttp.request<Api.Setting.RoleApiItem[]>({
     url: '/role/api/config/detail',
     method: 'post',
     data: { id },

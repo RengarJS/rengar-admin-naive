@@ -71,7 +71,7 @@ declare global {
     }
 
     namespace Setting {
-      interface Permission {
+      interface ApiItem {
         id: number
         name: string
         group: string
@@ -113,14 +113,14 @@ declare global {
         menuIds: number[]
       }
 
-      interface RolePermissionItem {
+      interface RoleApiItem {
         method: string
         path: string
       }
 
       interface RoleApiConfigDTO {
         id: number
-        permissions: RolePermissionItem[]
+        apis: RoleApiItem[]
       }
 
       interface User {

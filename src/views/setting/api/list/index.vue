@@ -4,8 +4,8 @@
       <NFormItem label="模块分组">
         <NInput v-model:value="searchForm.group" placeholder="请输入分组" clearable @keyup.enter="handleSearch" />
       </NFormItem>
-      <NFormItem label="权限名">
-        <NInput v-model:value="searchForm.name" placeholder="请输入权限名" clearable @keyup.enter="handleSearch" />
+      <NFormItem label="接口名称">
+        <NInput v-model:value="searchForm.name" placeholder="请输入接口名称" clearable @keyup.enter="handleSearch" />
       </NFormItem>
       <NFormItem label="请求方法">
         <NSelect
@@ -42,14 +42,14 @@
 
 <script setup lang="tsx">
 import { NTag, type DataTableColumns } from 'naive-ui'
-import { permissionPageListApi } from '@/api/setting/permission'
+import { apiPageListApi } from '@/api/setting/api'
 import { to } from 'await-to-js'
 
 definePage({
   meta: {
-    title: '权限列表',
+    title: '接口列表',
     hideInMenu: true,
-    activeMenu: '/setting/permission',
+    activeMenu: '/setting/api',
   },
 })
 
@@ -89,8 +89,8 @@ const searchForm = reactive<{
 })
 
 const loading = ref(false)
-const tableData = ref<Api.Setting.Permission[]>([])
-const columns: DataTableColumns<Api.Setting.Permission> = [
+const tableData = ref<Api.Setting.ApiItem[]>([])
+const columns: DataTableColumns<Api.Setting.ApiItem> = [
   {
     title: 'id',
     key: 'id',
@@ -105,7 +105,7 @@ const columns: DataTableColumns<Api.Setting.Permission> = [
     },
   },
   {
-    title: '权限名',
+    title: '接口名称',
     key: 'name',
   },
   {
@@ -157,7 +157,7 @@ async function getPageList() {
   if (searchForm.path.trim()) params.path = searchForm.path.trim()
   if (searchForm.status !== null) params.status = searchForm.status
 
-  const [err, data] = await to(permissionPageListApi(params))
+  const [err, data] = await to(apiPageListApi(params))
   loading.value = false
   if (err) {
     tableData.value = []

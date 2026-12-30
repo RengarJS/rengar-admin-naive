@@ -1,13 +1,13 @@
 <template>
   <div class="max-w-[900px]">
-    <NCard title="角色权限配置" size="small">
+    <NCard title="角色配置" size="small">
       <NTabs v-model:value="activeTab" type="line" animated>
-        <NTabPane name="menu" tab="菜单权限">
+        <NTabPane name="menu" tab="菜单配置">
           <NSpin :show="menuLoading">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
               <NInput v-model:value="menuPattern" placeholder="搜索菜单或按钮" clearable class="max-w-[320px]" />
               <NButton v-role="'btn0014'" type="primary" :loading="saveMenuLoading" @click="handleSaveMenu">
-                保存菜单权限
+                保存菜单配置
               </NButton>
             </div>
 
@@ -26,7 +26,7 @@
           </NSpin>
         </NTabPane>
 
-        <NTabPane name="api" tab="接口权限">
+        <NTabPane name="api" tab="接口配置">
           <NSpin :show="apiLoading">
             <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
               <NInput
@@ -39,7 +39,7 @@
                 <NButton size="small" @click="handleSelectAllApis">全选</NButton>
                 <NButton size="small" @click="handleClearAllApis">清空</NButton>
                 <NButton v-role="'btn0014'" type="primary" :loading="saveApiLoading" @click="handleSaveApi">
-                  保存接口权限
+                  保存接口配置
                 </NButton>
               </NSpace>
             </div>
@@ -66,8 +66,8 @@
 </template>
 
 <script setup lang="tsx">
+import { apiEnabledListApi } from '@/api/setting/api'
 import { menuButtonEnabledTreeApi } from '@/api/setting/menu'
-import { permissionEnabledListApi } from '@/api/setting/permission'
 import { roleApiConfigApi, roleApiConfigDetailApi, roleConfigApi, roleConfigDetailApi } from '@/api/setting/role'
 import { to } from 'await-to-js'
 import { NTag, NText, type TreeInst, type TreeOption } from 'naive-ui'
@@ -102,11 +102,11 @@ const METHOD_TAG_TYPE: Record<string, 'success' | 'info' | 'warning' | 'error' |
 
 const GROUP_KEY_PREFIX = 'group:'
 
-function buildPermissionKey(method: string, path: string): string {
+function buildApiKey(method: string, path: string): string {
   return `${method.toUpperCase()}:${path}`
 }
 
-function parsePermissionKey(key: string): Api.Setting.RolePermissionItem | null {
+function parseApiKey(key: string): Api.Setting.RoleApiItem | null {
   if (key.startsWith(GROUP_KEY_PREFIX)) return null
   const sepIndex = key.indexOf(':')
   if (sepIndex <= 0) return null
@@ -120,7 +120,7 @@ const route = useRoute<'/setting/role/config/[id]'>()
 const id = Number(route.params.id)
 const activeTab = ref<'menu' | 'api'>('menu')
 
-// ====== 菜单权限（仅控制前端菜单与按钮显隐）======
+// ====== 菜单配置（仅控制前端菜单与按钮显隐）======
 const checkedMenuKeys = ref<number[]>([])
 const menuTree = ref<Api.Setting.MenuTree[]>([])
 const menuLoading = ref(false)
@@ -170,10 +170,10 @@ async function handleSaveMenu() {
 
   saveMenuLoading.value = false
   if (err) return
-  window.$message.success('菜单权限保存成功')
+  window.$message.success('菜单配置保存成功')
 }
 
-// ====== 接口权限（按 method + path 绑定后端接口）======
+// ====== 接口配置（按 method + path 绑定后端接口）======
 const apiLoading = ref(false)
 const saveApiLoading = ref(false)
 const apiPattern = ref('')
@@ -181,9 +181,9 @@ const apiTree = ref<ApiTreeNode[]>([])
 const allApiLeafKeys = ref<string[]>([])
 const checkedApiKeys = ref<string[]>([])
 
-function buildApiTree(permissions: Api.Setting.Permission[]): ApiTreeNode[] {
-  const groupMap = new Map<string, Api.Setting.Permission[]>()
-  for (const item of permissions) {
+function buildApiTree(apis: Api.Setting.ApiItem[]): ApiTreeNode[] {
+  const groupMap = new Map<string, Api.Setting.ApiItem[]>()
+  for (const item of apis) {
     const groupName = item.group || '默认分组'
     const list = groupMap.get(groupName) ?? []
     list.push(item)
@@ -195,7 +195,7 @@ function buildApiTree(permissions: Api.Setting.Permission[]): ApiTreeNode[] {
     const children: ApiTreeNode[] = items.map((item) => {
       const method = (item.method || 'POST').toUpperCase()
       return {
-        key: buildPermissionKey(method, item.path),
+        key: buildApiKey(method, item.path),
         label: `${item.name} ${method} ${item.path}`,
         isGroup: false,
         groupName,
@@ -250,23 +250,23 @@ function renderApiLabel({ option }: { option: TreeOption }) {
   )
 }
 
-async function getApiPermissions() {
+async function getRoleApis() {
   apiLoading.value = true
-  const [permErr, permissions] = await to(permissionEnabledListApi())
+  const [apiErr, apis] = await to(apiEnabledListApi())
   const [detailErr, assigned] = await to(roleApiConfigDetailApi(id))
   apiLoading.value = false
 
-  if (permErr || detailErr) return
+  if (apiErr || detailErr) return
 
-  const enabledList = permissions ?? []
+  const enabledList = apis ?? []
   apiTree.value = buildApiTree(enabledList)
 
-  const validKeySet = new Set(enabledList.map((item) => buildPermissionKey(item.method || 'POST', item.path)))
+  const validKeySet = new Set(enabledList.map((item) => buildApiKey(item.method || 'POST', item.path)))
   allApiLeafKeys.value = Array.from(validKeySet)
 
   // 只勾选仍存在于启用列表里的叶子节点，让 NTree 自动计算分组的半选/全选态
   checkedApiKeys.value = (assigned ?? [])
-    .map((item) => buildPermissionKey(item.method, item.path))
+    .map((item) => buildApiKey(item.method, item.path))
     .filter((key) => validKeySet.has(key))
 }
 
@@ -280,28 +280,28 @@ function handleClearAllApis() {
 
 async function handleSaveApi() {
   saveApiLoading.value = true
-  const permissions: Api.Setting.RolePermissionItem[] = []
+  const apis: Api.Setting.RoleApiItem[] = []
   for (const key of checkedApiKeys.value) {
-    const parsed = parsePermissionKey(key)
+    const parsed = parseApiKey(key)
     if (parsed) {
-      permissions.push(parsed)
+      apis.push(parsed)
     }
   }
 
   const [err] = await to(
     roleApiConfigApi({
       id,
-      permissions,
+      apis,
     }),
   )
 
   saveApiLoading.value = false
   if (err) return
-  window.$message.success('接口权限保存成功')
+  window.$message.success('接口配置保存成功')
 }
 
 getMenuTree()
-getApiPermissions()
+getRoleApis()
 </script>
 
 <style scoped></style>
