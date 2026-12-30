@@ -1,6 +1,6 @@
-[![Stars](https://img.shields.io/github/stars/RengarJS/rengar-admin.svg?style=social&label=Star)](https://github.com/RengarJS/rengar-admin/stargazers)
-[![Forks](https://img.shields.io/github/forks/RengarJS/rengar-admin.svg?style=social&label=Fork)](https://github.com/RengarJS/rengar-admin/network/members)
-[![License](https://img.shields.io/github/license/RengarJS/rengar-admin.svg?color=green)](https://github.com/RengarJS/rengar-admin/blob/main/LICENSE.txt)
+[![Stars](https://img.shields.io/github/stars/RengarJS/rengar-admin-naive.svg?style=social&label=Star)](https://github.com/RengarJS/rengar-admin-naive/stargazers)
+[![Forks](https://img.shields.io/github/forks/RengarJS/rengar-admin-naive.svg?style=social&label=Fork)](https://github.com/RengarJS/rengar-admin-naive/network/members)
+[![License](https://img.shields.io/github/license/RengarJS/rengar-admin-naive.svg?color=green)](https://github.com/RengarJS/rengar-admin-naive/blob/main/LICENSE.txt)
 
 [项目文档](https://rengar-admin-docs.rengarjs.cn)
 
