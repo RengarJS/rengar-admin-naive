@@ -74,6 +74,8 @@ declare global {
       interface Permission {
         id: number
         name: string
+        group: string
+        method: string
         path: string
         status: Common.EnableStatus
       }
@@ -109,6 +111,16 @@ declare global {
       interface RoleConfigDTO {
         id: number
         menuIds: number[]
+      }
+
+      interface RolePermissionItem {
+        method: string
+        path: string
+      }
+
+      interface RoleApiConfigDTO {
+        id: number
+        permissions: RolePermissionItem[]
       }
 
       interface User {

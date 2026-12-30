@@ -1,38 +1,76 @@
 <template>
-  <div class="max-w-[600px]">
-    <NSpin :show="menuLoading">
-      <NCard title="菜单管理" size="small">
-        <template #header-extra>
-          <NButton v-role="'btn0014'" type="primary" :loading="saveLoading" @click="handleSave"> 保存 </NButton>
-        </template>
+  <div class="max-w-[900px]">
+    <NCard title="角色权限配置" size="small">
+      <NTabs v-model:value="activeTab" type="line" animated>
+        <NTabPane name="menu" tab="菜单权限">
+          <NSpin :show="menuLoading">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <NInput v-model:value="menuPattern" placeholder="搜索菜单或按钮" clearable class="max-w-[320px]" />
+              <NButton v-role="'btn0014'" type="primary" :loading="saveMenuLoading" @click="handleSaveMenu">
+                保存菜单权限
+              </NButton>
+            </div>
 
-        <div class="my-4">
-          <NInput v-model:value="pattern" placeholder="搜索菜单" />
-        </div>
+            <NTree
+              ref="menuTreeRef"
+              v-model:checked-keys="checkedMenuKeys"
+              :data="menuTree"
+              :pattern="menuPattern"
+              label-field="name"
+              key-field="id"
+              checkable
+              cascade
+              block-line
+              :show-irrelevant-nodes="true"
+            />
+          </NSpin>
+        </NTabPane>
 
-        <NTree
-          v-model:checked-keys="checkedKeys"
-          :data="menuTree"
-          ref="treeRef"
-          :pattern="pattern"
-          label-field="name"
-          key-field="id"
-          checkable
-          cascade
-          block-line
-          :show-irrelevant-nodes="true"
-        />
-      </NCard>
-    </NSpin>
+        <NTabPane name="api" tab="接口权限">
+          <NSpin :show="apiLoading">
+            <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <NInput
+                v-model:value="apiPattern"
+                placeholder="搜索分组、接口名称、路径或方法"
+                clearable
+                class="max-w-[320px]"
+              />
+              <NSpace>
+                <NButton size="small" @click="handleSelectAllApis">全选</NButton>
+                <NButton size="small" @click="handleClearAllApis">清空</NButton>
+                <NButton v-role="'btn0014'" type="primary" :loading="saveApiLoading" @click="handleSaveApi">
+                  保存接口权限
+                </NButton>
+              </NSpace>
+            </div>
+
+            <NTree
+              v-model:checked-keys="checkedApiKeys"
+              :data="apiTree"
+              :pattern="apiPattern"
+              :filter="filterApiNode"
+              :render-label="renderApiLabel"
+              key-field="key"
+              label-field="label"
+              default-expand-all
+              checkable
+              cascade
+              block-line
+              :show-irrelevant-nodes="false"
+            />
+          </NSpin>
+        </NTabPane>
+      </NTabs>
+    </NCard>
   </div>
 </template>
 
 <script setup lang="tsx">
 import { menuButtonEnabledTreeApi } from '@/api/setting/menu'
-import { roleConfigApi, roleConfigDetailApi } from '@/api/setting/role'
+import { permissionEnabledListApi } from '@/api/setting/permission'
+import { roleApiConfigApi, roleApiConfigDetailApi, roleConfigApi, roleConfigDetailApi } from '@/api/setting/role'
 import { to } from 'await-to-js'
-import { ref } from 'vue'
-import type { TreeInst } from 'naive-ui'
+import { NTag, NText, type TreeInst, type TreeOption } from 'naive-ui'
 
 definePage({
   meta: {
@@ -43,30 +81,63 @@ definePage({
   },
 })
 
-// ====== Props & Refs ======
+interface ApiTreeNode extends TreeOption {
+  key: string
+  label: string
+  isGroup: boolean
+  groupName?: string
+  method?: string
+  path?: string
+  name?: string
+  children?: ApiTreeNode[]
+}
+
+const METHOD_TAG_TYPE: Record<string, 'success' | 'info' | 'warning' | 'error' | 'default'> = {
+  GET: 'info',
+  POST: 'success',
+  PUT: 'warning',
+  PATCH: 'warning',
+  DELETE: 'error',
+}
+
+const GROUP_KEY_PREFIX = 'group:'
+
+function buildPermissionKey(method: string, path: string): string {
+  return `${method.toUpperCase()}:${path}`
+}
+
+function parsePermissionKey(key: string): Api.Setting.RolePermissionItem | null {
+  if (key.startsWith(GROUP_KEY_PREFIX)) return null
+  const sepIndex = key.indexOf(':')
+  if (sepIndex <= 0) return null
+  return {
+    method: key.slice(0, sepIndex),
+    path: key.slice(sepIndex + 1),
+  }
+}
+
 const route = useRoute<'/setting/role/config/[id]'>()
 const id = Number(route.params.id)
-const checkedKeys = ref<number[]>([])
+const activeTab = ref<'menu' | 'api'>('menu')
+
+// ====== 菜单权限（仅控制前端菜单与按钮显隐）======
+const checkedMenuKeys = ref<number[]>([])
 const menuTree = ref<Api.Setting.MenuTree[]>([])
 const menuLoading = ref(false)
-const saveLoading = ref(false)
-const pattern = ref('')
-const treeRef = ref<TreeInst | null>(null)
+const saveMenuLoading = ref(false)
+const menuPattern = ref('')
+const menuTreeRef = ref<TreeInst | null>(null)
 
-// ====== 工具函数：从原始 ID 列表中提取「叶子节点 ID」======
 function extractLeafIds(nodes: Api.Setting.MenuTree[], rawIdSet: Set<number>): number[] {
   const leafIds: number[] = []
 
   function traverse(node: Api.Setting.MenuTree) {
-    // 判断是否为叶子节点：没有 children 或 children 为空
     const isLeaf = !node.children || node.children.length === 0
-
     if (isLeaf) {
       if (rawIdSet.has(node.id)) {
         leafIds.push(node.id)
       }
     } else {
-      // 非叶子节点：即使它在 rawIdSet 中，也不作为“权限节点”保留（仅用于 UI 分组）
       node.children!.forEach(traverse)
     }
   }
@@ -75,7 +146,6 @@ function extractLeafIds(nodes: Api.Setting.MenuTree[], rawIdSet: Set<number>): n
   return leafIds
 }
 
-// ====== 加载菜单树 + 角色已分配菜单 ======
 async function getMenuTree() {
   menuLoading.value = true
   const [err, tree] = await to(menuButtonEnabledTreeApi())
@@ -85,29 +155,153 @@ async function getMenuTree() {
   if (err || detailErr) return
 
   menuTree.value = tree
-
-  // ✅ 关键：只保留叶子节点用于初始化 checkedKeys
-  // 这样 NTree 才能正确计算父节点的半选/全选状态
-  checkedKeys.value = extractLeafIds(tree, new Set(menuIds))
+  checkedMenuKeys.value = extractLeafIds(tree, new Set(menuIds))
 }
 
-getMenuTree()
-
-// ====== 保存逻辑：直接提交当前 checkedKeys（含父子）======
-async function handleSave() {
-  saveLoading.value = true
-  const halfIds = treeRef.value!.getIndeterminateData().keys as number[]
+async function handleSaveMenu() {
+  saveMenuLoading.value = true
+  const halfIds = (menuTreeRef.value?.getIndeterminateData().keys as number[]) ?? []
   const [err] = await to(
     roleConfigApi({
       id,
-      menuIds: [...new Set([...unref(checkedKeys), ...halfIds])],
+      menuIds: [...new Set([...unref(checkedMenuKeys), ...halfIds])],
     }),
   )
 
-  saveLoading.value = false
+  saveMenuLoading.value = false
   if (err) return
-  window.$message.success('保存成功')
+  window.$message.success('菜单权限保存成功')
 }
+
+// ====== 接口权限（按 method + path 绑定后端接口）======
+const apiLoading = ref(false)
+const saveApiLoading = ref(false)
+const apiPattern = ref('')
+const apiTree = ref<ApiTreeNode[]>([])
+const allApiLeafKeys = ref<string[]>([])
+const checkedApiKeys = ref<string[]>([])
+
+function buildApiTree(permissions: Api.Setting.Permission[]): ApiTreeNode[] {
+  const groupMap = new Map<string, Api.Setting.Permission[]>()
+  for (const item of permissions) {
+    const groupName = item.group || '默认分组'
+    const list = groupMap.get(groupName) ?? []
+    list.push(item)
+    groupMap.set(groupName, list)
+  }
+
+  const nodes: ApiTreeNode[] = []
+  for (const [groupName, items] of groupMap.entries()) {
+    const children: ApiTreeNode[] = items.map((item) => {
+      const method = (item.method || 'POST').toUpperCase()
+      return {
+        key: buildPermissionKey(method, item.path),
+        label: `${item.name} ${method} ${item.path}`,
+        isGroup: false,
+        groupName,
+        method,
+        path: item.path,
+        name: item.name,
+      }
+    })
+
+    nodes.push({
+      key: `${GROUP_KEY_PREFIX}${groupName}`,
+      label: `${groupName}（${children.length}）`,
+      isGroup: true,
+      groupName,
+      children,
+    })
+  }
+  return nodes
+}
+
+function filterApiNode(pattern: string, option: TreeOption): boolean {
+  const keyword = pattern.trim().toLowerCase()
+  if (!keyword) return true
+  const node = option as ApiTreeNode
+  if (node.isGroup) {
+    return (node.groupName ?? '').toLowerCase().includes(keyword)
+  }
+  return (
+    (node.name ?? '').toLowerCase().includes(keyword) ||
+    (node.path ?? '').toLowerCase().includes(keyword) ||
+    (node.method ?? '').toLowerCase().includes(keyword) ||
+    (node.groupName ?? '').toLowerCase().includes(keyword)
+  )
+}
+
+function renderApiLabel({ option }: { option: TreeOption }) {
+  const node = option as ApiTreeNode
+  if (node.isGroup) {
+    return <span class="font-medium">{node.label}</span>
+  }
+  const method = node.method ?? 'POST'
+  return (
+    <div class="flex flex-wrap items-center gap-2 py-0.5">
+      <NTag size="small" bordered={false} type={METHOD_TAG_TYPE[method] ?? 'default'}>
+        {method}
+      </NTag>
+      <span>{node.name}</span>
+      <NText depth={3} class="text-xs font-mono">
+        {node.path}
+      </NText>
+    </div>
+  )
+}
+
+async function getApiPermissions() {
+  apiLoading.value = true
+  const [permErr, permissions] = await to(permissionEnabledListApi())
+  const [detailErr, assigned] = await to(roleApiConfigDetailApi(id))
+  apiLoading.value = false
+
+  if (permErr || detailErr) return
+
+  const enabledList = permissions ?? []
+  apiTree.value = buildApiTree(enabledList)
+
+  const validKeySet = new Set(enabledList.map((item) => buildPermissionKey(item.method || 'POST', item.path)))
+  allApiLeafKeys.value = Array.from(validKeySet)
+
+  // 只勾选仍存在于启用列表里的叶子节点，让 NTree 自动计算分组的半选/全选态
+  checkedApiKeys.value = (assigned ?? [])
+    .map((item) => buildPermissionKey(item.method, item.path))
+    .filter((key) => validKeySet.has(key))
+}
+
+function handleSelectAllApis() {
+  checkedApiKeys.value = [...allApiLeafKeys.value]
+}
+
+function handleClearAllApis() {
+  checkedApiKeys.value = []
+}
+
+async function handleSaveApi() {
+  saveApiLoading.value = true
+  const permissions: Api.Setting.RolePermissionItem[] = []
+  for (const key of checkedApiKeys.value) {
+    const parsed = parsePermissionKey(key)
+    if (parsed) {
+      permissions.push(parsed)
+    }
+  }
+
+  const [err] = await to(
+    roleApiConfigApi({
+      id,
+      permissions,
+    }),
+  )
+
+  saveApiLoading.value = false
+  if (err) return
+  window.$message.success('接口权限保存成功')
+}
+
+getMenuTree()
+getApiPermissions()
 </script>
 
 <style scoped></style>
